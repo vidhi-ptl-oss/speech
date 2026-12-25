@@ -1,0 +1,42 @@
+# Core API & Server
+fastapi==0.115.12
+uvicorn[standard]==0.34.0
+python-multipart==0.0.20
+pydantic==2.11.4
+pydantic-settings==2.9.1
+email-validator>=2.1.0
+
+# Database & Migrations
+SQLAlchemy==2.0.39
+alembic>=1.13.0
+psycopg2-binary>=2.9.9
+
+# Security
+bcrypt==5.0.0
+PyJWT>=2.8.0
+python-dotenv==1.2.2
+
+# Audio Processing & Scientific Computing
+numpy>=1.26.0
+pandas>=2.2.0
+scipy>=1.13.0
+librosa>=0.10.2
+soundfile>=0.12.1
+pydub==0.25.1
+ffmpeg-python==0.2.0
+
+# AI / ML & NLP
+torch>=2.2.0
+transformers>=4.45.0
+openai-whisper>=20231117
+scikit-learn>=1.5.0
+joblib>=1.4.0
+nltk>=3.8.1
+
+# Reporting & Charts
+reportlab>=4.2.0
+matplotlib>=3.8.0
+
+# Testing
+pytest>=8.2.0
+httpx>=0.27.0

@@ -1,0 +1,53 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: voxsense-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-voxsense}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-voxsense_secure_change_me}
+      POSTGRES_DB: ${POSTGRES_DB:-voxsense_db}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-voxsense} -d ${POSTGRES_DB:-voxsense_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: voxsense-backend
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-voxsense}:${POSTGRES_PASSWORD:-voxsense_secure_change_me}@postgres:5432/${POSTGRES_DB:-voxsense_db}
+      UPLOAD_DIR: /app/backend/storage/audio
+      AUDIO_EMOTION_MODEL_PATH: /app/trained_models/audio_emotion_bundle.joblib
+    volumes:
+      - audio_storage:/app/backend/storage/audio
+      - ./trained_models:/app/trained_models
+      - ./datasets:/app/datasets:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: voxsense-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+
+volumes:
+  pgdata:
+  audio_storage:
